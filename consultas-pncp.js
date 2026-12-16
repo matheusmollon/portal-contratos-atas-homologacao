@@ -133,7 +133,7 @@ async function cp2ResolveContract(row) {
     else {
         if (!/^\d{14}$/.test(cp2Digits(row.documento)) || !row.processo || !row.uasg) throw new Error('IDENTIFICATION');
         let page = 1, total = 1; do {
-            const p = new URLSearchParams({ q: cp2Digits(row.documento), tipos_documento: 'contrato', orgaos: '38674', pagina: String(page), tam_pagina: '50' }), d = await cp2Get('https://pncp.gov.br/api/search/?' + p); if (!Array.isArray(d?.items) || !Number.isFinite(Number(d.total))) throw new Error('INVALID_RESPONSE'); total = Math.ceil(Number(d.total) / 50); if (total > 5) throw new Error('IDENTIFICATION');
+            const p = new URLSearchParams({ q: cp2Digits(row.documento), tipos_documento: 'contrato', orgaos: '38674', pagina: String(page), tam_pagina: '50' }), d = await cp2Get('https://pncp.gov.br/api/search?' + p); if (!Array.isArray(d?.items) || !Number.isFinite(Number(d.total))) throw new Error('INVALID_RESPONSE'); total = Math.ceil(Number(d.total) / 50); if (total > 5) throw new Error('IDENTIFICATION');
             for (const item of d.items) { if (item.orgao_cnpj !== UTFPR_CNPJ || String(item.unidade_codigo) !== String(row.uasg) || cp2ContractNumber(item.numero_contrato_empenho, item.ano) !== cp2ContractNumber(row.numero, row.ano) || cp2Digits(item.fornecedor_ni) !== cp2Digits(row.documento)) continue; const m = String(item.item_url).match(/^\/contratos\/(\d{14})\/(\d{4})\/(\d+)$/); if (m) candidates.push({ cnpj: m[1], year: m[2], seq: m[3] }); } page++;
         } while (page <= total);
     }
