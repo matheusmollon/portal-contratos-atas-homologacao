@@ -168,10 +168,10 @@ async function consultarAtasExternas(page, options = {}) {
   const controller = new AbortController(); externalState.controller = controller; const timeout = setTimeout(() => controller.abort(), 30000); let success = false;
   try {
     let data = cached && Date.now() - cached.at < 300000 ? cached.data : null;
-    if (!data) { const r = await fetch('https://pncp.gov.br/api/search/?' + key, { headers: { Accept: 'application/json' }, signal: controller.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); data = await r.json(); }
+    if (!data) { const r = await fetch('https://pncp.gov.br/api/search?' + key, { headers: { Accept: 'application/json' }, signal: controller.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); data = await r.json(); }
     if (!data || !Array.isArray(data.items) || !Number.isFinite(Number(data.total)) || Number(data.total) < 0) throw new Error('Resposta inválida');
     const lastPage = Math.max(1, Math.ceil(Number(data.total) / externalState.size));
-    if (Number(params.get('pagina')) > lastPage) { params.set('pagina', String(lastPage)); key = params.toString(); const r = await fetch('https://pncp.gov.br/api/search/?' + key, { headers: { Accept: 'application/json' }, signal: controller.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); data = await r.json(); if (!data || !Array.isArray(data.items) || !Number.isFinite(Number(data.total)) || Number(data.total) < 0 || lastPage > Math.max(1, Math.ceil(Number(data.total) / externalState.size))) throw new Error('A paginação mudou; tente novamente.'); }
+    if (Number(params.get('pagina')) > lastPage) { params.set('pagina', String(lastPage)); key = params.toString(); const r = await fetch('https://pncp.gov.br/api/search?' + key, { headers: { Accept: 'application/json' }, signal: controller.signal }); if (!r.ok) throw new Error('HTTP ' + r.status); data = await r.json(); if (!data || !Array.isArray(data.items) || !Number.isFinite(Number(data.total)) || Number(data.total) < 0 || lastPage > Math.max(1, Math.ceil(Number(data.total) / externalState.size))) throw new Error('A paginação mudou; tente novamente.'); }
     if (externalState.cache.size >= 12) externalState.cache.delete(externalState.cache.keys().next().value); externalState.cache.set(key, { at: Date.now(), data });
     externalState.page = Number(params.get('pagina')); externalState.query = params.get('q') || ''; externalState.appliedParams = key; externalState.lastData = data; externalScope(); renderAtasExternas(data); success = true;
   } catch (err) {
